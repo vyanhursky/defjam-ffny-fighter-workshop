@@ -78,6 +78,20 @@ can create a CAF project without converting a Story save. Compilation success
 and native game acceptance remain separate; see the
 [0.2.0 release notes](docs/releases/v0.2.0.md) for qualification limits.
 
+### Inspect a portable Workshop moveset
+
+With a Recomp checkout that advertises portable moves inspection:
+
+```sh
+defjam-caf inspect-moves moves.bin --runtime RECOMP --data RECOMP_DATA --workspace WORKSPACE
+```
+
+The command reports the move rows and animation references against the
+original extracted assets in the selected data directory. It also accepts a
+`.ffnymoves` file or a Workshop `.ffnyfighter` project with embedded moves.
+Pass `--out DMX.ffnymoves` to extract the verified moves component to a new
+file. The receipt includes the status of runtime admission.
+
 ## Screenshots
 
 Captured from the macOS app with a disposable DEMO profile and original assets

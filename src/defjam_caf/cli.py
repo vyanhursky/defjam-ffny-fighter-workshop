@@ -1,4 +1,4 @@
-"""Local read-only profile inspector."""
+"""Local profile and fighter-pack authoring commands."""
 
 import argparse
 import json
@@ -36,6 +36,12 @@ def main(argv=None):
         if command == "import-ps2-caf":
             ps2.add_argument("--out", type=Path, required=True)
             ps2.add_argument("--donor", default="retail/blaze", help="Explicit retail voice/AI/presentation donor")
+    moves = commands.add_parser("inspect-moves", help="Inspect or export a portable Workshop moves component")
+    moves.add_argument("moves", type=Path)
+    moves.add_argument("--data", type=Path, required=True)
+    moves.add_argument("--runtime", type=Path, required=True)
+    moves.add_argument("--workspace", type=Path, required=True)
+    moves.add_argument("--out", type=Path, help="Export the verified portable component to a new file")
     args = parser.parse_args(argv)
     try:
         if args.command == "import-atlas":
@@ -86,6 +92,12 @@ def main(argv=None):
                     export_mod(read(args.project)[0], args.out, args.runtime, args.data, args.workspace), indent=2
                 )
             )
+            return 0
+        if args.command == "inspect-moves":
+            from .portable_moves import inspect_portable_moves
+
+            receipt = inspect_portable_moves(args.moves, args.runtime, args.data, args.workspace, args.out)
+            print(json.dumps(receipt, indent=2))
             return 0
         result = discover(args.data)
     except (SaveError, OSError) as exc:

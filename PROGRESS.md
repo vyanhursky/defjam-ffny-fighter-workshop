@@ -1,3 +1,13 @@
+## December 29 — Portable moves inspection for Recomp 1.4.1
+
+The Workshop CLI uses the selected runtime's advertised inspection command
+for `.ffnymoves`, `moves.bin` and the embedded portable component of a
+Workshop `.ffnyfighter` project. It can export the verified component to a
+new file. The supplied DMX export matched the ZIP's moves.bin byte for byte.
+The receipt reports the animation references and the runtime admission status.
+Mac checks on the Workshop 0.3.1 base passed 359 Python tests and 24 Node
+tests, with seven Python skips.
+
 ## November 20 — Workshop 0.3.1 published
 
 Owner-authorized stable/Latest v0.3.1 is public, paired with game 1.2.1.

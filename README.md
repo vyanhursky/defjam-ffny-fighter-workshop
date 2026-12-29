@@ -125,5 +125,7 @@ defjam-caf inspect-moves moves.bin --runtime RECOMP --data RECOMP_DATA --workspa
 ```
 
 The command reports the move rows and animation references against the
-original extracted assets in the selected data directory. Its receipt
-includes the status of runtime admission.
+original extracted assets in the selected data directory. It also accepts a
+`.ffnymoves` file or a Workshop `.ffnyfighter` project with embedded moves.
+Pass `--out DMX.ffnymoves` to extract the verified moves component to a new
+file. The receipt includes the status of runtime admission.

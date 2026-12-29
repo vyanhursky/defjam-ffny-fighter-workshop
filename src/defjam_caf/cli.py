@@ -22,11 +22,12 @@ def main(argv=None):
     export.add_argument("--runtime", type=Path, required=True)
     export.add_argument("--out", type=Path, required=True)
     export.add_argument("--workspace", type=Path, required=True)
-    moves = commands.add_parser("inspect-moves", help="Inspect a portable Workshop moves.bin against the target game")
+    moves = commands.add_parser("inspect-moves", help="Inspect or export a portable Workshop moves component")
     moves.add_argument("moves", type=Path)
     moves.add_argument("--data", type=Path, required=True)
     moves.add_argument("--runtime", type=Path, required=True)
     moves.add_argument("--workspace", type=Path, required=True)
+    moves.add_argument("--out", type=Path, help="Export the verified portable component to a new file")
     args = parser.parse_args(argv)
     try:
         if args.command == "project":
@@ -45,7 +46,7 @@ def main(argv=None):
             return 0
         if args.command == "inspect-moves":
             from .fighter_mod import inspect_portable_moves
-            receipt = inspect_portable_moves(args.moves, args.runtime, args.data, args.workspace)
+            receipt = inspect_portable_moves(args.moves, args.runtime, args.data, args.workspace, args.out)
             print(json.dumps(receipt, indent=2))
             return 0
         result = discover(args.data)

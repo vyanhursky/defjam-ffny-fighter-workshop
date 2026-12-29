@@ -390,10 +390,13 @@ it remains separate from native CAF gameplay acceptance.
 
 ## Portable moves inspection for Recomp v1.4.1
 
-The Workshop CLI can inspect a portable `moves.bin` through the selected
-Recomp checkout. It uses the verified original data, preserves saves and
+The Workshop CLI can inspect `.ffnymoves`, `moves.bin` and the embedded
+portable component of a Workshop `.ffnyfighter` project through the selected
+Recomp checkout. It can export the verified compressed component to a new
+file. It uses the verified original data, preserves saves and
 projects, and reports the separate runtime-activation status. On macOS the
 supplied DMX component reconstructed 11 moves, five parameter rows and 263
-motion tokens using 15 donor banks. The source test suite passed 62 tests
+motion tokens using 15 donor banks. Export from the supplied DMX project
+matched the supplied ZIP's moves.bin byte for byte. The suite passed 63 tests
 with two platform-dependent skips. Existing profile and fighter ZIP export
 remain available through their existing commands.

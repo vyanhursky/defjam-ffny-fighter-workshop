@@ -1,3 +1,4 @@
+import base64
 import copy
 import json
 import struct
@@ -154,21 +155,41 @@ def test_workshop_portable_moves_use_the_target_runtime_read_only(tmp_path, monk
     data, workspace = tmp_path / 'data', tmp_path / 'workspace'
     (data / 'extracted').mkdir(parents=True)
     (data / 'untouched').write_bytes(b'profile')
-    moves = tmp_path / 'moves.bin'
-    moves.write_bytes(b'invented')
+    moves = tmp_path / 'example.ffnyfighter'
+    original = json.dumps({'move_pack': base64.b64encode(b'invented').decode()}).encode()
+    moves.write_bytes(original)
+    destination = tmp_path / 'export.ffnymoves'
     calls = []
 
     def receipt(runtime_path, arguments, staging, work):
         assert runtime_path == runtime and work == workspace
         assert Path(staging).is_dir()
-        calls.append(arguments)
+        assert Path(arguments[-1]).read_bytes() == b'invented'
+        assert Path(arguments[-1]).parent == Path(staging)
+        calls.append(arguments[:-1])
         return {'ok': True, 'schema': 'workshop-moves-1',
                 'runtime_ready': False, 'native_compilation': False}
 
     monkeypatch.setattr(fighter_mod, 'contract', receipt)
     args = ['inspect-moves', str(moves), '--runtime', str(runtime), '--data', str(data), '--workspace', str(workspace)]
-    assert main(args) == 0
-    assert calls == [['inspect-workshop-moves', '--game', str(data / 'extracted'), '--portable-moves', str(moves)]]
+    assert main(args + ['--out', str(destination)]) == 0
+    assert calls == [['inspect-workshop-moves', '--game', str(data / 'extracted'), '--portable-moves']]
+    assert destination.read_bytes() == b'invented'
+    with pytest.raises(SystemExit) as exc:
+        main(args + ['--out', str(destination)])
+    assert exc.value.code == 2 and destination.read_bytes() == b'invented'
     assert (data / 'untouched').read_bytes() == b'profile'
-    assert moves.read_bytes() == b'invented'
+    assert moves.read_bytes() == original
     assert not list(workspace.iterdir())
+
+
+def test_portable_move_export_requires_valid_project_data(tmp_path):
+    from defjam_caf import fighter_mod
+
+    moves = tmp_path / 'bad.ffnyfighter'
+    moves.write_text('{"move_pack":"not base64"}')
+    with pytest.raises(SaveError, match='cannot be read'):
+        fighter_mod.portable_moves_bytes(moves)
+    moves.write_text('{"vertex_count":3}')
+    with pytest.raises(SaveError, match='no portable moves'):
+        fighter_mod.portable_moves_bytes(moves)

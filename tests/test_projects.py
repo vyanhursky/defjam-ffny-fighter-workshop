@@ -1,6 +1,7 @@
 import copy
 import json
 import struct
+from pathlib import Path
 
 import pytest
 from defjam_caf import projects
@@ -139,3 +140,35 @@ def test_new_variant_from_standalone_project_keeps_credits_but_gets_new_identity
     saved=projects.read(variant)[0]
     assert saved['identity']!=p['identity'] and saved['metadata']==p['metadata']
     assert saved['fighter']['stats']['health']==27 and projects.read(path)[0]==p
+
+
+def test_workshop_portable_moves_use_the_target_runtime_read_only(tmp_path, monkeypatch):
+    from defjam_caf import fighter_mod
+    from defjam_caf.cli import main
+
+    runtime = tmp_path / 'runtime'
+    (runtime / 'setup').mkdir(parents=True)
+    (runtime / 'scripts').mkdir()
+    (runtime / 'scripts/fighter-contract.py').touch()
+    (runtime / 'setup/fighter_portable_moves.py').touch()
+    data, workspace = tmp_path / 'data', tmp_path / 'workspace'
+    (data / 'extracted').mkdir(parents=True)
+    (data / 'untouched').write_bytes(b'profile')
+    moves = tmp_path / 'moves.bin'
+    moves.write_bytes(b'invented')
+    calls = []
+
+    def receipt(runtime_path, arguments, staging, work):
+        assert runtime_path == runtime and work == workspace
+        assert Path(staging).is_dir()
+        calls.append(arguments)
+        return {'ok': True, 'schema': 'workshop-moves-1',
+                'runtime_ready': False, 'native_compilation': False}
+
+    monkeypatch.setattr(fighter_mod, 'contract', receipt)
+    args = ['inspect-moves', str(moves), '--runtime', str(runtime), '--data', str(data), '--workspace', str(workspace)]
+    assert main(args) == 0
+    assert calls == [['inspect-workshop-moves', '--game', str(data / 'extracted'), '--portable-moves', str(moves)]]
+    assert (data / 'untouched').read_bytes() == b'profile'
+    assert moves.read_bytes() == b'invented'
+    assert not list(workspace.iterdir())

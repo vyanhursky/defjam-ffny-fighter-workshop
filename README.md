@@ -115,3 +115,15 @@ icacls 'dist\defjam-ffny-fighter-workshop' /setintegritylevel '(OI)(CI)M' /T /Q
 ```
 
 This does not disable Chromium sandboxing or change Windows security policy.
+
+### Inspect a portable Workshop moveset
+
+With a Recomp checkout that provides the portable moves inspection contract:
+
+```sh
+defjam-caf inspect-moves moves.bin --runtime RECOMP --data RECOMP_DATA --workspace WORKSPACE
+```
+
+The command reports the move rows and animation references against the
+original extracted assets in the selected data directory. Its receipt
+includes the status of runtime admission.

@@ -1,4 +1,4 @@
-"""Local read-only profile inspector."""
+"""Local profile and fighter-pack authoring commands."""
 import argparse
 import json
 from pathlib import Path
@@ -22,6 +22,11 @@ def main(argv=None):
     export.add_argument("--runtime", type=Path, required=True)
     export.add_argument("--out", type=Path, required=True)
     export.add_argument("--workspace", type=Path, required=True)
+    moves = commands.add_parser("inspect-moves", help="Inspect a portable Workshop moves.bin against the target game")
+    moves.add_argument("moves", type=Path)
+    moves.add_argument("--data", type=Path, required=True)
+    moves.add_argument("--runtime", type=Path, required=True)
+    moves.add_argument("--workspace", type=Path, required=True)
     args = parser.parse_args(argv)
     try:
         if args.command == "project":
@@ -37,6 +42,11 @@ def main(argv=None):
             from .projects import read
             from .fighter_mod import export_mod
             print(json.dumps(export_mod(read(args.project)[0], args.out, args.runtime, args.data, args.workspace), indent=2))
+            return 0
+        if args.command == "inspect-moves":
+            from .fighter_mod import inspect_portable_moves
+            receipt = inspect_portable_moves(args.moves, args.runtime, args.data, args.workspace)
+            print(json.dumps(receipt, indent=2))
             return 0
         result = discover(args.data)
     except (SaveError, OSError) as exc:

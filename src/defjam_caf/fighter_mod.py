@@ -56,6 +56,25 @@ def contract(runtime, arguments, temporary, workspace):
     return report
 
 
+def inspect_portable_moves(moves, runtime, data, workspace):
+    """Preview a portable fighter moves component through its target runtime."""
+    moves, runtime, workspace = Path(moves), Path(runtime).resolve(), Path(workspace)
+    game = (Path(data) / "extracted").resolve()
+    require(moves.is_file(), "Choose an existing Workshop moves.bin file")
+    require(game.is_dir(), "Choose the data directory containing extracted game assets")
+    require((runtime / "scripts/fighter-contract.py").is_file()
+            and (runtime / "setup/fighter_portable_moves.py").is_file(),
+            "Select a Recomp checkout with the portable moves inspection contract")
+    workspace.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="workshop-moves-", dir=workspace) as temporary:
+        receipt = contract(runtime, ["inspect-workshop-moves", "--game", str(game),
+                                     "--portable-moves", str(moves.resolve())], temporary, workspace)
+    require(receipt.get("schema") == "workshop-moves-1" and receipt.get("runtime_ready") is False
+            and receipt.get("native_compilation") is False,
+            "Runtime did not return a portable moves inspection receipt")
+    return receipt
+
+
 def export_mod(project, destination, runtime, data, workspace, progress=lambda _: None):
     validate(project)
     destination, runtime, workspace = Path(destination), Path(runtime).resolve(), Path(workspace)

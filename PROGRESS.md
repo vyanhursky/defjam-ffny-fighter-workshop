@@ -387,3 +387,13 @@ Native package CI now also executes the relocated frozen authoring helper with
 a synthetic selected runtime and a16x16 DXT5 portrait encode. This verifies
 bundled runpy/Pillow plugins and DDS support on each OS/CPU without game data;
 it remains separate from native CAF gameplay acceptance.
+
+## Portable moves inspection for Recomp v1.4.1
+
+The Workshop CLI can inspect a portable `moves.bin` through the selected
+Recomp checkout. It uses the verified original data, preserves saves and
+projects, and reports the separate runtime-activation status. On macOS the
+supplied DMX component reconstructed 11 moves, five parameter rows and 263
+motion tokens using 15 donor banks. The source test suite passed 62 tests
+with two platform-dependent skips. Existing profile and fighter ZIP export
+remain available through their existing commands.
